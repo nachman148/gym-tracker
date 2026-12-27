@@ -345,6 +345,86 @@
     .delta-down { color: #fbbf24; font-weight: 800; }
     .delta-same { color: var(--muted); font-weight: 700; }
 
+    /* Speed & Pace Panel for Treadmill */
+    .speed-panel {
+      margin-top: 11px;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .speed-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .speed-label-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .speed-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-soft);
+    }
+
+    .speed-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .speed-stepper {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      overflow: hidden;
+      height: 38px;
+      width: 158px;
+      flex-shrink: 0;
+    }
+
+    .speed-stepper .step-btn {
+      width: 34px;
+      font-size: 16px;
+    }
+
+    .speed-stepper .step-input {
+      width: 44px;
+      font-size: 16px;
+    }
+
+    .pace-banner {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .pace-val {
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .dist-val {
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
     /* Set Pills */
     .sets-row {
       display: flex;
@@ -375,32 +455,6 @@
       background: rgba(34, 197, 94, 0.2);
       border-color: var(--accent);
       color: #86efac;
-    }
-
-    /* Intensity Pills for Treadmill */
-    .intensity-row {
-      display: flex;
-      gap: 7px;
-      margin-top: 11px;
-    }
-
-    .intensity-pill {
-      flex: 1;
-      border: 1px solid var(--border-strong);
-      background: rgba(11, 17, 32, 0.55);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 7px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .intensity-pill.active {
-      background: var(--blue-soft);
-      border-color: var(--blue);
-      color: #7dd3fc;
     }
 
     /* Controls Row */
@@ -698,6 +752,7 @@
     .hist-line {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       padding: 5px 0;
       color: var(--text-soft);
       border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
@@ -1023,10 +1078,25 @@
           </div>
         </div>
 
-        <div class="intensity-row">
-          <button class="intensity-pill" id="wint-walk" onclick="setWarmupIntensity('walk')">הליכה מהירה</button>
-          <button class="intensity-pill" id="wint-jog" onclick="setWarmupIntensity('jog')">ריצה קלה</button>
-          <button class="intensity-pill" id="wint-run" onclick="setWarmupIntensity('run')">ריצה מהירה</button>
+        <div class="speed-panel">
+          <div class="speed-top-row">
+            <div class="speed-label-col">
+              <span class="speed-title">מהירות בהליכון</span>
+              <span class="speed-cat" id="warmup-pace-cat">הליכה בינונית</span>
+            </div>
+            <div class="speed-stepper">
+              <button class="step-btn" onclick="stepWarmupSpeed(-0.5)">−</button>
+              <div class="step-input-wrap">
+                <input class="step-input" type="number" inputmode="decimal" step="0.1" min="1" max="25" id="warmup-speed" oninput="setWarmupSpeed(this.value)" />
+                <span class="step-unit">קמ"ש</span>
+              </div>
+              <button class="step-btn" onclick="stepWarmupSpeed(0.5)">+</button>
+            </div>
+          </div>
+          <div class="pace-banner">
+            <span>קצב: <span class="pace-val" id="warmup-pace-text">10:55 דק'/ק"מ</span></span>
+            <span>מרחק: <span class="dist-val" id="warmup-dist-text">0.46 ק"מ</span></span>
+          </div>
         </div>
 
         <div class="card-controls">
@@ -1072,10 +1142,25 @@
           </div>
         </div>
 
-        <div class="intensity-row">
-          <button class="intensity-pill" id="int-walk" onclick="setCardioIntensity('walk')">הליכה מהירה</button>
-          <button class="intensity-pill" id="int-jog" onclick="setCardioIntensity('jog')">ריצה קלה</button>
-          <button class="intensity-pill" id="int-run" onclick="setCardioIntensity('run')">ריצה מהירה</button>
+        <div class="speed-panel">
+          <div class="speed-top-row">
+            <div class="speed-label-col">
+              <span class="speed-title">מהירות בהליכון</span>
+              <span class="speed-cat" id="cardio-pace-cat">הליכה מהירה</span>
+            </div>
+            <div class="speed-stepper">
+              <button class="step-btn" onclick="stepCardioSpeed(-0.5)">−</button>
+              <div class="step-input-wrap">
+                <input class="step-input" type="number" inputmode="decimal" step="0.1" min="1" max="25" id="cardio-speed" oninput="setCardioSpeed(this.value)" />
+                <span class="step-unit">קמ"ש</span>
+              </div>
+              <button class="step-btn" onclick="stepCardioSpeed(0.5)">+</button>
+            </div>
+          </div>
+          <div class="pace-banner">
+            <span>קצב: <span class="pace-val" id="cardio-pace-text">9:14 דק'/ק"מ</span></span>
+            <span>מרחק: <span class="dist-val" id="cardio-dist-text">2.71 ק"מ</span></span>
+          </div>
         </div>
 
         <div class="card-controls">
@@ -1397,7 +1482,66 @@
       </svg>`
     };
 
-    const CARDIO_MET = { walk: 4.3, jog: 7.5, run: 9.8 };
+    const LEGACY_INTENSITY_SPEED = { walk: 5.5, jog: 8.0, run: 10.5 };
+
+    /* Speed (km/h) -> MET (with 0.5% incline) */
+    const SPEED_MET_TABLE = [
+      [2.0, 2.2],
+      [3.5, 2.9],
+      [4.5, 3.4],
+      [5.5, 4.0],
+      [6.5, 4.9],
+      [7.5, 6.8],
+      [8.0, 8.3],
+      [9.0, 9.3],
+      [10.0, 10.1],
+      [11.0, 11.0],
+      [12.0, 11.8],
+      [14.0, 13.4],
+      [16.0, 15.0],
+      [20.0, 18.0]
+    ];
+
+    function speedToMet(kmh) {
+      const v = parseFloat(kmh);
+      if (isNaN(v) || v <= 0) return 0;
+      if (v <= SPEED_MET_TABLE[0][0]) return SPEED_MET_TABLE[0][1];
+      const last = SPEED_MET_TABLE[SPEED_MET_TABLE.length - 1];
+      if (v >= last[0]) return last[1];
+      for (let i = 0; i < SPEED_MET_TABLE.length - 1; i++) {
+        const [s1, m1] = SPEED_MET_TABLE[i];
+        const [s2, m2] = SPEED_MET_TABLE[i + 1];
+        if (v >= s1 && v <= s2) {
+          const ratio = (v - s1) / (s2 - s1);
+          return m1 + ratio * (m2 - m1);
+        }
+      }
+      return 4.5;
+    }
+
+    function formatPace(kmh) {
+      const v = parseFloat(kmh);
+      if (isNaN(v) || v <= 0) return '—';
+      const totalMin = 60 / v;
+      let mins = Math.floor(totalMin);
+      let secs = Math.round((totalMin - mins) * 60);
+      if (secs === 60) {
+        mins += 1;
+        secs = 0;
+      }
+      return `${mins}:${String(secs).padStart(2, '0')} דק'/ק"מ`;
+    }
+
+    function getPaceCategory(kmh) {
+      const v = parseFloat(kmh);
+      if (isNaN(v) || v <= 0) return 'הזן מהירות בקמ"ש';
+      if (v < 4.5) return 'הליכה קלה / התאוששות';
+      if (v < 6.0) return 'הליכה בקצב בינוני';
+      if (v < 7.5) return 'הליכה מהירה';
+      if (v < 9.5) return 'ריצה קלה';
+      if (v < 12.0) return 'ריצה בינונית';
+      return 'ריצה מהירה';
+    }
 
     const DEFAULT_MACHINES = [
       { id: 'm1', num: '4', group: 'רגליים', name: 'לחיצת רגליים במכונה', sets: '3×12', met: 5.0, icon: 'leg_press', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
@@ -1428,11 +1572,11 @@
             name: 'נחמן',
             weightKg: 99,
             warmupMinutes: 5,
-            warmupIntensity: 'walk',
+            warmupSpeed: 5.5,
             warmupDone: false,
             warmupPhoto: null,
             runMinutes: 25,
-            cardioIntensity: 'jog',
+            cardioSpeed: 6.5,
             cardioDone: false,
             cardioPhoto: null,
             machines: cloneDefaults(),
@@ -1442,11 +1586,11 @@
             name: 'רותי',
             weightKg: 65,
             warmupMinutes: 5,
-            warmupIntensity: 'walk',
+            warmupSpeed: 5.0,
             warmupDone: false,
             warmupPhoto: null,
             runMinutes: 25,
-            cardioIntensity: 'walk',
+            cardioSpeed: 6.0,
             cardioDone: false,
             cardioPhoto: null,
             machines: cloneDefaults(),
@@ -1474,10 +1618,14 @@
         ['u1', 'u2'].forEach(uid => {
           const u = parsed.users[uid];
           if (u.warmupMinutes === undefined) u.warmupMinutes = 5;
-          if (!u.warmupIntensity) u.warmupIntensity = 'walk';
+          if (u.warmupSpeed === undefined) {
+            u.warmupSpeed = LEGACY_INTENSITY_SPEED[u.warmupIntensity] || 5.5;
+          }
           if (u.warmupDone === undefined) u.warmupDone = false;
           if (u.warmupPhoto === undefined) u.warmupPhoto = null;
-          if (!u.cardioIntensity) u.cardioIntensity = 'jog';
+          if (u.cardioSpeed === undefined) {
+            u.cardioSpeed = LEGACY_INTENSITY_SPEED[u.cardioIntensity] || 6.5;
+          }
           if (!Array.isArray(u.machines)) u.machines = cloneDefaults();
           u.machines.forEach(m => {
             if (!Array.isArray(m.setStates) || m.setStates.length !== 3) {
@@ -1516,13 +1664,13 @@
       let warmupKcal = 0;
       if (u.warmupDone) {
         const wMins = Math.max(0, parseFloat(u.warmupMinutes) || 0);
-        const wMet = CARDIO_MET[u.warmupIntensity] || 4.3;
+        const wMet = speedToMet(u.warmupSpeed);
         warmupKcal = (wMet * 3.5 * w / 200) * wMins;
       }
       let endCardioKcal = 0;
       if (u.cardioDone) {
         const mins = Math.max(0, parseFloat(u.runMinutes) || 0);
-        const met = CARDIO_MET[u.cardioIntensity] || 7.5;
+        const met = speedToMet(u.cardioSpeed);
         endCardioKcal = (met * 3.5 * w / 200) * mins;
       }
       let strengthKcal = 0;
@@ -1567,17 +1715,34 @@
     }
 
     /* Warmup Treadmill Actions */
-    function setWarmupIntensity(level) {
-      getUser().warmupIntensity = level;
+    function setWarmupSpeed(val) {
+      const u = getUser();
+      if (val === '') {
+        u.warmupSpeed = '';
+      } else {
+        const num = parseFloat(val);
+        u.warmupSpeed = isNaN(num) ? '' : Math.max(0.5, Math.min(25, Math.round(num * 10) / 10));
+      }
       saveState();
-      renderWorkoutTab();
+      updateHeaderStats();
+      updateCardioInfoUI();
+    }
+
+    function stepWarmupSpeed(delta) {
+      const u = getUser();
+      const cur = parseFloat(u.warmupSpeed) || 5.0;
+      u.warmupSpeed = Math.max(1.0, Math.min(25.0, Math.round((cur + delta) * 10) / 10));
+      saveState();
+      document.getElementById('warmup-speed').value = u.warmupSpeed;
+      updateHeaderStats();
+      updateCardioInfoUI();
     }
 
     function setWarmupMinutes(val) {
       getUser().warmupMinutes = val === '' ? '' : Math.max(0, Math.min(60, parseInt(val, 10) || 0));
       saveState();
       updateHeaderStats();
-      updateCardioSubInfo();
+      updateCardioInfoUI();
     }
 
     function stepWarmupMinutes(delta) {
@@ -1585,7 +1750,9 @@
       const cur = parseInt(u.warmupMinutes, 10) || 0;
       u.warmupMinutes = Math.max(0, Math.min(60, cur + delta));
       saveState();
-      renderWorkoutTab();
+      document.getElementById('warmup-minutes').value = u.warmupMinutes;
+      updateHeaderStats();
+      updateCardioInfoUI();
     }
 
     function toggleWarmupDone() {
@@ -1597,17 +1764,34 @@
     }
 
     /* End Cardio Treadmill Actions */
-    function setCardioIntensity(level) {
-      getUser().cardioIntensity = level;
+    function setCardioSpeed(val) {
+      const u = getUser();
+      if (val === '') {
+        u.cardioSpeed = '';
+      } else {
+        const num = parseFloat(val);
+        u.cardioSpeed = isNaN(num) ? '' : Math.max(0.5, Math.min(25, Math.round(num * 10) / 10));
+      }
       saveState();
-      renderWorkoutTab();
+      updateHeaderStats();
+      updateCardioInfoUI();
+    }
+
+    function stepCardioSpeed(delta) {
+      const u = getUser();
+      const cur = parseFloat(u.cardioSpeed) || 6.0;
+      u.cardioSpeed = Math.max(1.0, Math.min(25.0, Math.round((cur + delta) * 10) / 10));
+      saveState();
+      document.getElementById('cardio-speed').value = u.cardioSpeed;
+      updateHeaderStats();
+      updateCardioInfoUI();
     }
 
     function setRunMinutes(val) {
       getUser().runMinutes = val === '' ? '' : Math.max(0, Math.min(180, parseInt(val, 10) || 0));
       saveState();
       updateHeaderStats();
-      updateCardioSubInfo();
+      updateCardioInfoUI();
     }
 
     function stepRunMinutes(delta) {
@@ -1615,7 +1799,9 @@
       const cur = parseInt(u.runMinutes, 10) || 0;
       u.runMinutes = Math.max(0, Math.min(180, cur + delta));
       saveState();
-      renderWorkoutTab();
+      document.getElementById('run-minutes').value = u.runMinutes;
+      updateHeaderStats();
+      updateCardioInfoUI();
     }
 
     function toggleCardioDone() {
@@ -1692,9 +1878,10 @@
         id: 'w_' + Date.now(),
         date: dateStr,
         warmupMinutes: warmupMins,
+        warmupSpeed: u.warmupDone ? (parseFloat(u.warmupSpeed) || 0) : 0,
         endCardioMinutes: endCardioMins,
+        cardioSpeed: u.cardioDone ? (parseFloat(u.cardioSpeed) || 0) : 0,
         runMinutes: warmupMins + endCardioMins,
-        cardioIntensity: u.cardioIntensity,
         kcal: cal.total,
         warmupKcal: cal.warmup,
         endCardioKcal: cal.endCardio,
@@ -1917,7 +2104,7 @@
       saveState();
       updateUserLabels();
       updateHeaderStats();
-      updateCardioSubInfo();
+      updateCardioInfoUI();
 
       const ind = document.getElementById('profile-saved-ind');
       ind.classList.add('show');
@@ -2071,16 +2258,29 @@
       document.getElementById('total-kcal').textContent = calcCalorieBreakdown(u).total;
     }
 
-    function updateCardioSubInfo() {
+    function updateCardioInfoUI() {
       const u = getUser();
       const w = parseFloat(u.weightKg) || 75;
-      const wMins = parseFloat(u.warmupMinutes) || 0;
-      const estWarmup = Math.round(((CARDIO_MET[u.warmupIntensity] || 4.3) * 3.5 * w / 200) * wMins);
-      document.getElementById('warmup-sub-info').textContent = `הערכה ל-${wMins} דק': ~${estWarmup} קק"ל`;
 
-      const mins = parseFloat(u.runMinutes) || 0;
-      const estCardio = Math.round(((CARDIO_MET[u.cardioIntensity] || 7.5) * 3.5 * w / 200) * mins);
-      document.getElementById('cardio-sub-info').textContent = `הערכה ל-${mins} דק': ~${estCardio} קק"ל`;
+      // Warmup
+      const wSpd = parseFloat(u.warmupSpeed) || 0;
+      const wMins = parseFloat(u.warmupMinutes) || 0;
+      const estWarmup = Math.round((speedToMet(wSpd) * 3.5 * w / 200) * wMins);
+      const wDist = (wSpd * wMins / 60).toFixed(2);
+      document.getElementById('warmup-sub-info').textContent = `הערכה ל-${wMins} דק': ~${estWarmup} קק"ל`;
+      document.getElementById('warmup-pace-cat').textContent = getPaceCategory(wSpd);
+      document.getElementById('warmup-pace-text').textContent = formatPace(wSpd);
+      document.getElementById('warmup-dist-text').textContent = `${wDist} ק"מ`;
+
+      // End Cardio
+      const cSpd = parseFloat(u.cardioSpeed) || 0;
+      const cMins = parseFloat(u.runMinutes) || 0;
+      const estCardio = Math.round((speedToMet(cSpd) * 3.5 * w / 200) * cMins);
+      const cDist = (cSpd * cMins / 60).toFixed(2);
+      document.getElementById('cardio-sub-info').textContent = `הערכה ל-${cMins} דק': ~${estCardio} קק"ל`;
+      document.getElementById('cardio-pace-cat').textContent = getPaceCategory(cSpd);
+      document.getElementById('cardio-pace-text').textContent = formatPace(cSpd);
+      document.getElementById('cardio-dist-text').textContent = `${cDist} ק"מ`;
     }
 
     function renderWorkoutTab() {
@@ -2092,9 +2292,7 @@
         ? `<img src="${u.warmupPhoto}" alt="הליכון חימום" />`
         : ICONS.treadmill;
       document.getElementById('warmup-minutes').value = u.warmupMinutes;
-      ['walk', 'jog', 'run'].forEach(lvl => {
-        document.getElementById('wint-' + lvl).classList.toggle('active', u.warmupIntensity === lvl);
-      });
+      document.getElementById('warmup-speed').value = u.warmupSpeed;
       const warmupCard = document.getElementById('warmup-card');
       const warmupBtn = document.getElementById('warmup-done-btn');
       warmupCard.classList.toggle('is-done', !!u.warmupDone);
@@ -2107,16 +2305,14 @@
         ? `<img src="${u.cardioPhoto}" alt="הליכון סיום" />`
         : ICONS.treadmill;
       document.getElementById('run-minutes').value = u.runMinutes;
-      ['walk', 'jog', 'run'].forEach(lvl => {
-        document.getElementById('int-' + lvl).classList.toggle('active', u.cardioIntensity === lvl);
-      });
+      document.getElementById('cardio-speed').value = u.cardioSpeed;
       const cardioCard = document.getElementById('cardio-card');
       const cardioBtn = document.getElementById('cardio-done-btn');
       cardioCard.classList.toggle('is-done', !!u.cardioDone);
       cardioBtn.classList.toggle('is-done', !!u.cardioDone);
       cardioBtn.textContent = u.cardioDone ? '✓ בוצע' : 'עשיתי';
 
-      updateCardioSubInfo();
+      updateCardioInfoUI();
 
       const list = document.getElementById('machines-list');
       list.innerHTML = u.machines.map(m => {
@@ -2217,10 +2413,12 @@
         let cardioLines = '';
         if (h.warmupMinutes || h.endCardioMinutes) {
           if (h.warmupMinutes) {
-            cardioLines += `<div class="hist-line"><span>הליכון חימום (${h.warmupMinutes} דק')</span><strong>~${h.warmupKcal || 0} קק"ל</strong></div>`;
+            const spdTxt = h.warmupSpeed ? ` · ${h.warmupSpeed} קמ"ש (${formatPace(h.warmupSpeed)})` : '';
+            cardioLines += `<div class="hist-line"><span>הליכון חימום (${h.warmupMinutes} דק'${spdTxt})</span><strong>~${h.warmupKcal || 0} קק"ל</strong></div>`;
           }
           if (h.endCardioMinutes) {
-            cardioLines += `<div class="hist-line"><span>הליכון סיום (${h.endCardioMinutes} דק')</span><strong>~${h.endCardioKcal || 0} קק"ל</strong></div>`;
+            const spdTxt = h.cardioSpeed ? ` · ${h.cardioSpeed} קמ"ש (${formatPace(h.cardioSpeed)})` : '';
+            cardioLines += `<div class="hist-line"><span>הליכון סיום (${h.endCardioMinutes} דק'${spdTxt})</span><strong>~${h.endCardioKcal || 0} קק"ל</strong></div>`;
           }
         } else if (h.runMinutes) {
           cardioLines = `<div class="hist-line"><span>הליכון (${h.runMinutes} דק')</span><strong>~${h.cardioKcal || 0} קק"ל</strong></div>`;
