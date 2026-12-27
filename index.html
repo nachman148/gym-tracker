@@ -984,7 +984,7 @@
         <div class="progress-wrap">
           <div class="progress-labels">
             <span>התקדמות אימון</span>
-            <span><strong id="done-count">0</strong> מתוך <span id="total-count">10</span></span>
+            <span><strong id="done-count">0</strong> מתוך <span id="total-count">11</span></span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progress-fill"></div>
@@ -1001,8 +1001,58 @@
   <main class="container">
     <!-- TAB 1: WORKOUT -->
     <section class="tab-pane active" id="tab-workout">
+      <!-- 1. WARM-UP TREADMILL (START) -->
       <div class="group-divider">
-        <span>אירובי וחימום</span>
+        <span>הליכון חימום (התחלה)</span>
+        <span>שיפוע מינימלי 0.5</span>
+      </div>
+
+      <div class="card" id="warmup-card">
+        <div class="card-top">
+          <button class="thumb-btn" onclick="openPhotoModal('warmup')" title="אייקון / תמונה">
+            <div id="warmup-thumb"></div>
+            <span class="thumb-cam">📷</span>
+          </button>
+          <div class="card-info">
+            <div class="badges-row">
+              <span class="badge badge-num">חימום</span>
+              <span class="badge badge-sets">יעד 5 דק'</span>
+            </div>
+            <h3 class="card-title">הליכון — חימום</h3>
+            <div class="last-weight-row" id="warmup-sub-info">חימום לפני אימון כוח</div>
+          </div>
+        </div>
+
+        <div class="intensity-row">
+          <button class="intensity-pill" id="wint-walk" onclick="setWarmupIntensity('walk')">הליכה מהירה</button>
+          <button class="intensity-pill" id="wint-jog" onclick="setWarmupIntensity('jog')">ריצה קלה</button>
+          <button class="intensity-pill" id="wint-run" onclick="setWarmupIntensity('run')">ריצה מהירה</button>
+        </div>
+
+        <div class="card-controls">
+          <div class="stepper">
+            <button class="step-btn" onclick="stepWarmupMinutes(-1)">−</button>
+            <div class="step-input-wrap">
+              <input class="step-input" type="number" inputmode="numeric" id="warmup-minutes" min="0" max="60" oninput="setWarmupMinutes(this.value)" />
+              <span class="step-unit">דק'</span>
+            </div>
+            <button class="step-btn" onclick="stepWarmupMinutes(1)">+</button>
+          </div>
+          <button class="done-btn" id="warmup-done-btn" onclick="toggleWarmupDone()">עשיתי</button>
+        </div>
+      </div>
+
+      <!-- 2. STRENGTH MACHINES -->
+      <div class="group-divider">
+        <span>מכשירי כוח</span>
+        <span>לחיצה על סט מפעילה טיימר מנוחה</span>
+      </div>
+
+      <div id="machines-list"></div>
+
+      <!-- 3. MAIN CARDIO TREADMILL (END) -->
+      <div class="group-divider">
+        <span>הליכון סיום (אירובי עיקרי)</span>
         <span>שיפוע מינימלי 0.5</span>
       </div>
 
@@ -1014,11 +1064,11 @@
           </button>
           <div class="card-info">
             <div class="badges-row">
-              <span class="badge badge-num">אירובי</span>
-              <span class="badge badge-sets">יעד 20 דק'</span>
+              <span class="badge badge-num">אירובי סיום</span>
+              <span class="badge badge-sets">יעד 20–30 דק'</span>
             </div>
-            <h3 class="card-title">הליכון</h3>
-            <div class="last-weight-row" id="cardio-sub-info">חימום וסיבולת לב-ריאה</div>
+            <h3 class="card-title">הליכון — סיום אימון</h3>
+            <div class="last-weight-row" id="cardio-sub-info">סיבולת לב-ריאה ושריפת קלוריות</div>
           </div>
         </div>
 
@@ -1040,13 +1090,6 @@
           <button class="done-btn" id="cardio-done-btn" onclick="toggleCardioDone()">עשיתי</button>
         </div>
       </div>
-
-      <div class="group-divider">
-        <span>מכשירי כוח</span>
-        <span>לחיצה על סט מפעילה טיימר מנוחה</span>
-      </div>
-
-      <div id="machines-list"></div>
 
       <button class="finish-btn" onclick="saveWorkout()">💾 סיים ושמור אימון ליומן</button>
     </section>
@@ -1384,7 +1427,11 @@
           u1: {
             name: 'נחמן',
             weightKg: 99,
-            runMinutes: 20,
+            warmupMinutes: 5,
+            warmupIntensity: 'walk',
+            warmupDone: false,
+            warmupPhoto: null,
+            runMinutes: 25,
             cardioIntensity: 'jog',
             cardioDone: false,
             cardioPhoto: null,
@@ -1394,7 +1441,11 @@
           u2: {
             name: 'רותי',
             weightKg: 65,
-            runMinutes: 20,
+            warmupMinutes: 5,
+            warmupIntensity: 'walk',
+            warmupDone: false,
+            warmupPhoto: null,
+            runMinutes: 25,
             cardioIntensity: 'walk',
             cardioDone: false,
             cardioPhoto: null,
@@ -1422,6 +1473,10 @@
         if (!parsed.prefs) parsed.prefs = { restSeconds: 40, autoTimerOnSet: true, soundEnabled: true };
         ['u1', 'u2'].forEach(uid => {
           const u = parsed.users[uid];
+          if (u.warmupMinutes === undefined) u.warmupMinutes = 5;
+          if (!u.warmupIntensity) u.warmupIntensity = 'walk';
+          if (u.warmupDone === undefined) u.warmupDone = false;
+          if (u.warmupPhoto === undefined) u.warmupPhoto = null;
           if (!u.cardioIntensity) u.cardioIntensity = 'jog';
           if (!Array.isArray(u.machines)) u.machines = cloneDefaults();
           u.machines.forEach(m => {
@@ -1458,13 +1513,18 @@
 
     function calcCalorieBreakdown(u) {
       const w = parseFloat(u.weightKg) || 75;
-      let cardioKcal = 0;
+      let warmupKcal = 0;
+      if (u.warmupDone) {
+        const wMins = Math.max(0, parseFloat(u.warmupMinutes) || 0);
+        const wMet = CARDIO_MET[u.warmupIntensity] || 4.3;
+        warmupKcal = (wMet * 3.5 * w / 200) * wMins;
+      }
+      let endCardioKcal = 0;
       if (u.cardioDone) {
         const mins = Math.max(0, parseFloat(u.runMinutes) || 0);
         const met = CARDIO_MET[u.cardioIntensity] || 7.5;
-        cardioKcal = (met * 3.5 * w / 200) * mins;
+        endCardioKcal = (met * 3.5 * w / 200) * mins;
       }
-      // Each strength machine (3 sets of 12/15 + rest) ~ 4.5 active/rest-adjusted minutes
       let strengthKcal = 0;
       u.machines.forEach(m => {
         const completedSets = m.done ? 3 : m.setStates.filter(Boolean).length;
@@ -1474,17 +1534,20 @@
           strengthKcal += (met * 3.5 * w / 200) * mins;
         }
       });
+      const cardioTotal = warmupKcal + endCardioKcal;
       return {
-        cardio: Math.round(cardioKcal),
+        warmup: Math.round(warmupKcal),
+        endCardio: Math.round(endCardioKcal),
+        cardio: Math.round(cardioTotal),
         strength: Math.round(strengthKcal),
-        total: Math.round(cardioKcal + strengthKcal)
+        total: Math.round(cardioTotal + strengthKcal)
       };
     }
 
     function showCalorieInfo() {
       const u = getUser();
       const b = calcCalorieBreakdown(u);
-      showToast(`אירובי: ${b.cardio} + כוח: ${b.strength} = ${b.total} קק"ל (${u.weightKg} ק"ג)`);
+      showToast(`חימום: ${b.warmup} + כוח: ${b.strength} + סיום: ${b.endCardio} = ${b.total} קק"ל`);
     }
 
     function switchUser(uid) {
@@ -1503,7 +1566,37 @@
       if (tab === 'settings') renderSettingsTab();
     }
 
-    /* Cardio Actions */
+    /* Warmup Treadmill Actions */
+    function setWarmupIntensity(level) {
+      getUser().warmupIntensity = level;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function setWarmupMinutes(val) {
+      getUser().warmupMinutes = val === '' ? '' : Math.max(0, Math.min(60, parseInt(val, 10) || 0));
+      saveState();
+      updateHeaderStats();
+      updateCardioSubInfo();
+    }
+
+    function stepWarmupMinutes(delta) {
+      const u = getUser();
+      const cur = parseInt(u.warmupMinutes, 10) || 0;
+      u.warmupMinutes = Math.max(0, Math.min(60, cur + delta));
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleWarmupDone() {
+      const u = getUser();
+      u.warmupDone = !u.warmupDone;
+      if (u.warmupDone && navigator.vibrate) navigator.vibrate(25);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    /* End Cardio Treadmill Actions */
     function setCardioIntensity(level) {
       getUser().cardioIntensity = level;
       saveState();
@@ -1514,6 +1607,7 @@
       getUser().runMinutes = val === '' ? '' : Math.max(0, Math.min(180, parseInt(val, 10) || 0));
       saveState();
       updateHeaderStats();
+      updateCardioSubInfo();
     }
 
     function stepRunMinutes(delta) {
@@ -1586,18 +1680,24 @@
     function saveWorkout() {
       const u = getUser();
       const doneMachines = u.machines.filter(m => m.done || m.setStates.some(Boolean));
-      if (!u.cardioDone && doneMachines.length === 0) {
-        return showToast('סמן לפחות מכשיר אחד או את ההליכון');
+      if (!u.warmupDone && !u.cardioDone && doneMachines.length === 0) {
+        return showToast('סמן לפחות מכשיר אחד או הליכון');
       }
       const cal = calcCalorieBreakdown(u);
+      const warmupMins = u.warmupDone ? (parseInt(u.warmupMinutes, 10) || 0) : 0;
+      const endCardioMins = u.cardioDone ? (parseInt(u.runMinutes, 10) || 0) : 0;
       const now = new Date();
       const dateStr = now.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
       const entry = {
         id: 'w_' + Date.now(),
         date: dateStr,
-        runMinutes: u.cardioDone ? (parseInt(u.runMinutes, 10) || 0) : 0,
+        warmupMinutes: warmupMins,
+        endCardioMinutes: endCardioMins,
+        runMinutes: warmupMins + endCardioMins,
         cardioIntensity: u.cardioIntensity,
         kcal: cal.total,
+        warmupKcal: cal.warmup,
+        endCardioKcal: cal.endCardio,
         cardioKcal: cal.cardio,
         strengthKcal: cal.strength,
         exercises: doneMachines.map(m => ({
@@ -1616,6 +1716,7 @@
         m.done = false;
         m.setStates = [false, false, false];
       });
+      u.warmupDone = false;
       u.cardioDone = false;
       stopTimer();
       saveState();
@@ -1724,8 +1825,14 @@
       photoTargetId = targetId;
       const u = getUser();
       let title = 'הליכון';
-      let hasPhoto = !!u.cardioPhoto;
-      if (targetId !== 'cardio') {
+      let hasPhoto = false;
+      if (targetId === 'warmup') {
+        title = 'הליכון — חימום';
+        hasPhoto = !!u.warmupPhoto;
+      } else if (targetId === 'cardio') {
+        title = 'הליכון — סיום אימון';
+        hasPhoto = !!u.cardioPhoto;
+      } else {
         const m = u.machines.find(x => x.id === targetId);
         if (!m) return;
         title = m.name;
@@ -1748,7 +1855,9 @@
 
     function removeCurrentPhoto() {
       const u = getUser();
-      if (photoTargetId === 'cardio') {
+      if (photoTargetId === 'warmup') {
+        u.warmupPhoto = null;
+      } else if (photoTargetId === 'cardio') {
         u.cardioPhoto = null;
       } else {
         const m = u.machines.find(x => x.id === photoTargetId);
@@ -1775,7 +1884,9 @@
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
           const u = getUser();
-          if (photoTargetId === 'cardio') {
+          if (photoTargetId === 'warmup') {
+            u.warmupPhoto = dataUrl;
+          } else if (photoTargetId === 'cardio') {
             u.cardioPhoto = dataUrl;
           } else {
             const m = u.machines.find(x => x.id === photoTargetId);
@@ -1806,6 +1917,7 @@
       saveState();
       updateUserLabels();
       updateHeaderStats();
+      updateCardioSubInfo();
 
       const ind = document.getElementById('profile-saved-ind');
       ind.classList.add('show');
@@ -1883,6 +1995,7 @@
     function resetTodayChecks() {
       if (!confirm('לאפס את סימוני האימון הנוכחי?')) return;
       const u = getUser();
+      u.warmupDone = false;
       u.cardioDone = false;
       u.machines.forEach(m => {
         m.done = false;
@@ -1949,8 +2062,8 @@
 
     function updateHeaderStats() {
       const u = getUser();
-      const totalItems = u.machines.length + 1;
-      const doneItems = u.machines.filter(m => m.done).length + (u.cardioDone ? 1 : 0);
+      const totalItems = u.machines.length + 2;
+      const doneItems = u.machines.filter(m => m.done).length + (u.warmupDone ? 1 : 0) + (u.cardioDone ? 1 : 0);
       const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
       document.getElementById('done-count').textContent = doneItems;
       document.getElementById('total-count').textContent = totalItems;
@@ -1958,28 +2071,52 @@
       document.getElementById('total-kcal').textContent = calcCalorieBreakdown(u).total;
     }
 
+    function updateCardioSubInfo() {
+      const u = getUser();
+      const w = parseFloat(u.weightKg) || 75;
+      const wMins = parseFloat(u.warmupMinutes) || 0;
+      const estWarmup = Math.round(((CARDIO_MET[u.warmupIntensity] || 4.3) * 3.5 * w / 200) * wMins);
+      document.getElementById('warmup-sub-info').textContent = `הערכה ל-${wMins} דק': ~${estWarmup} קק"ל`;
+
+      const mins = parseFloat(u.runMinutes) || 0;
+      const estCardio = Math.round(((CARDIO_MET[u.cardioIntensity] || 7.5) * 3.5 * w / 200) * mins);
+      document.getElementById('cardio-sub-info').textContent = `הערכה ל-${mins} דק': ~${estCardio} קק"ל`;
+    }
+
     function renderWorkoutTab() {
       const u = getUser();
+
+      // Warmup Treadmill
+      const warmupThumb = document.getElementById('warmup-thumb');
+      warmupThumb.innerHTML = u.warmupPhoto
+        ? `<img src="${u.warmupPhoto}" alt="הליכון חימום" />`
+        : ICONS.treadmill;
+      document.getElementById('warmup-minutes').value = u.warmupMinutes;
+      ['walk', 'jog', 'run'].forEach(lvl => {
+        document.getElementById('wint-' + lvl).classList.toggle('active', u.warmupIntensity === lvl);
+      });
+      const warmupCard = document.getElementById('warmup-card');
+      const warmupBtn = document.getElementById('warmup-done-btn');
+      warmupCard.classList.toggle('is-done', !!u.warmupDone);
+      warmupBtn.classList.toggle('is-done', !!u.warmupDone);
+      warmupBtn.textContent = u.warmupDone ? '✓ בוצע' : 'עשיתי';
+
+      // End Cardio Treadmill
       const treadThumb = document.getElementById('treadmill-thumb');
       treadThumb.innerHTML = u.cardioPhoto
-        ? `<img src="${u.cardioPhoto}" alt="הליכון" />`
+        ? `<img src="${u.cardioPhoto}" alt="הליכון סיום" />`
         : ICONS.treadmill;
-
       document.getElementById('run-minutes').value = u.runMinutes;
       ['walk', 'jog', 'run'].forEach(lvl => {
         document.getElementById('int-' + lvl).classList.toggle('active', u.cardioIntensity === lvl);
       });
-
       const cardioCard = document.getElementById('cardio-card');
       const cardioBtn = document.getElementById('cardio-done-btn');
       cardioCard.classList.toggle('is-done', !!u.cardioDone);
       cardioBtn.classList.toggle('is-done', !!u.cardioDone);
       cardioBtn.textContent = u.cardioDone ? '✓ בוצע' : 'עשיתי';
 
-      const w = parseFloat(u.weightKg) || 75;
-      const mins = parseFloat(u.runMinutes) || 0;
-      const estCardio = Math.round((CARDIO_MET[u.cardioIntensity] * 3.5 * w / 200) * mins);
-      document.getElementById('cardio-sub-info').textContent = `הערכה ל-${mins} דק': ~${estCardio} קק"ל`;
+      updateCardioSubInfo();
 
       const list = document.getElementById('machines-list');
       list.innerHTML = u.machines.map(m => {
@@ -2054,7 +2191,6 @@
       document.getElementById('kpi-avg-kcal').textContent = sessions ? Math.round(totalKcal / sessions) : 0;
       document.getElementById('kpi-total-run').textContent = totalRun;
 
-      // Populate chart machine selector
       const sel = document.getElementById('chart-machine-select');
       const prevVal = sel.value;
       sel.innerHTML = u.machines.map(m => {
@@ -2078,6 +2214,18 @@
           </div>
         `).join('');
 
+        let cardioLines = '';
+        if (h.warmupMinutes || h.endCardioMinutes) {
+          if (h.warmupMinutes) {
+            cardioLines += `<div class="hist-line"><span>הליכון חימום (${h.warmupMinutes} דק')</span><strong>~${h.warmupKcal || 0} קק"ל</strong></div>`;
+          }
+          if (h.endCardioMinutes) {
+            cardioLines += `<div class="hist-line"><span>הליכון סיום (${h.endCardioMinutes} דק')</span><strong>~${h.endCardioKcal || 0} קק"ל</strong></div>`;
+          }
+        } else if (h.runMinutes) {
+          cardioLines = `<div class="hist-line"><span>הליכון (${h.runMinutes} דק')</span><strong>~${h.cardioKcal || 0} קק"ל</strong></div>`;
+        }
+
         return `
           <div class="hist-card">
             <div class="hist-head" onclick="toggleHistoryDetail('hd-${idx}')">
@@ -2088,7 +2236,7 @@
               <div class="hist-kcal">~${h.kcal} קק"ל</div>
             </div>
             <div class="hist-details" id="hd-${idx}">
-              ${h.runMinutes ? `<div class="hist-line"><span>הליכון (${h.runMinutes} דק')</span><strong>~${h.cardioKcal || 0} קק"ל</strong></div>` : ''}
+              ${cardioLines}
               ${exList}
               <button class="hist-del-btn" onclick="deleteHistoryItem('${h.id}')">מחק אימון זה</button>
             </div>
