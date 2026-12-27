@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>מעקב אימונים אישי</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --surface: #182234;
+      --surface-2: #223047;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.55);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Heebo", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      user-select: none;
+    }
+
+    input, button, select {
+      font-family: inherit;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .user-segmented {
+      display: flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      flex: 1;
+      max-width: 236px;
+    }
+
+    .user-seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.18s, color 0.18s, transform 0.12s;
+    }
+
+    .user-seg-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35);
+    }
+
+    .timer-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 100px;
+      transition: all 0.18s;
+    }
+
+    .timer-trigger:active { transform: scale(0.96); }
+
+    .timer-trigger.running {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    /* Progress & Live Calories Strip */
+    .live-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .progress-labels strong {
+      color: var(--text);
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .kcal-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      color: #86efac;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .group-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    /* Workout Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .card.is-done {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.11), rgba(24, 34, 52, 0.96));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .thumb-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: #0c1424;
+      border: 1px solid var(--border-strong);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .thumb-btn:active { transform: scale(0.96); }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-btn svg {
+      width: 58px;
+      height: 58px;
+    }
+
+    .thumb-cam {
+      position: absolute;
+      bottom: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 7px;
+      line-height: 1.4;
+    }
+
+    .badge-num {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .badge-group {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-soft);
+    }
+
+    .badge-sets {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .last-weight-row {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .delta-up { color: #4ade80; font-weight: 800; }
+    .delta-down { color: #fbbf24; font-weight: 800; }
+    .delta-same { color: var(--muted); font-weight: 700; }
+
+    /* Set Pills */
+    .sets-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .set-pill {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 17, 32, 0.55);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .set-pill:active { transform: scale(0.96); }
+
+    .set-pill.checked {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent);
+      color: #86efac;
+    }
+
+    /* Intensity Pills for Treadmill */
+    .intensity-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .intensity-pill {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 17, 32, 0.55);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .intensity-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #7dd3fc;
+    }
+
+    /* Controls Row */
+    .card-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      overflow: hidden;
+      flex: 1;
+      height: 46px;
+    }
+
+    .step-btn {
+      width: 40px;
+      height: 100%;
+      border: none;
+      background: rgba(34, 48, 71, 0.55);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active { background: var(--surface-2); }
+
+    .step-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+      padding: 0 4px;
+    }
+
+    .step-input {
+      width: 54px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .step-input::-webkit-outer-spin-button,
+    .step-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .step-unit {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .done-btn {
+      height: 46px;
+      min-width: 114px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s;
+    }
+
+    .done-btn:active { transform: scale(0.96); }
+
+    .done-btn.is-done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Primary CTA */
+    .finish-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
+      transition: transform 0.12s;
+    }
+
+    .finish-btn:active { transform: scale(0.98); }
+
+    /* Floating Active Rest Timer Bar */
+    .floating-timer {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      max-width: 576px;
+      margin: 0 auto;
+      background: #172033;
+      border: 1.5px solid var(--amber);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 48;
+    }
+
+    .floating-timer.visible { display: flex; }
+
+    .ft-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 44px;
+      height: 44px;
+    }
+
+    .ring-num {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fcd34d;
+    }
+
+    .ft-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ft-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ft-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ft-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ft-btn-stop {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* History & Progress */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.blue { color: var(--blue); }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .chart-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .chart-box {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .hist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .hist-date {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .hist-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .hist-kcal {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent);
+      text-align: left;
+    }
+
+    .hist-details {
+      display: none;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .hist-details.open { display: block; }
+
+    .hist-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: var(--text-soft);
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+    }
+
+    .hist-line:last-of-type { border-bottom: none; }
+
+    .hist-del-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: var(--danger-soft);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Settings Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 105px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+    }
+
+    .saved-indicator {
+      font-size: 12px;
+      color: #4ade80;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .saved-indicator.show { opacity: 1; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      right: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(-20px); }
+
+    .manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .manage-item:last-child { border-bottom: none; }
+
+    .manage-title { font-size: 14px; font-weight: 700; }
+    .manage-sub { font-size: 12px; color: var(--muted); }
+
+    .small-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .small-btn.danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-block.primary {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #7dd3fc;
+    }
+
+    .btn-block.danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 50;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 4px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .nav-item.active { color: var(--accent); }
+    .nav-item svg { width: 22px; height: 22px; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 80;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-row">
+        <div class="user-segmented" role="tablist">
+          <button class="user-seg-btn active" id="switch-u1" onclick="switchUser('u1')">נחמן</button>
+          <button class="user-seg-btn" id="switch-u2" onclick="switchUser('u2')">רותי</button>
+        </div>
+        <button class="timer-trigger" id="header-timer-btn" onclick="toggleTimer()">
+          <span>⏱</span>
+          <span id="header-timer-text">40 שנ'</span>
+        </button>
+      </div>
+      <div class="live-strip">
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span>התקדמות אימון</span>
+            <span><strong id="done-count">0</strong> מתוך <span id="total-count">10</span></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <div class="kcal-chip" onclick="showCalorieInfo()" title="פירוט קלוריות">
+          <span>🔥</span>
+          <span><span id="total-kcal">0</span> קק"ל</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: WORKOUT -->
+    <section class="tab-pane active" id="tab-workout">
+      <div class="group-divider">
+        <span>אירובי וחימום</span>
+        <span>שיפוע מינימלי 0.5</span>
+      </div>
+
+      <div class="card" id="cardio-card">
+        <div class="card-top">
+          <button class="thumb-btn" onclick="openPhotoModal('cardio')" title="אייקון / תמונה">
+            <div id="treadmill-thumb"></div>
+            <span class="thumb-cam">📷</span>
+          </button>
+          <div class="card-info">
+            <div class="badges-row">
+              <span class="badge badge-num">אירובי</span>
+              <span class="badge badge-sets">יעד 20 דק'</span>
+            </div>
+            <h3 class="card-title">הליכון</h3>
+            <div class="last-weight-row" id="cardio-sub-info">חימום וסיבולת לב-ריאה</div>
+          </div>
+        </div>
+
+        <div class="intensity-row">
+          <button class="intensity-pill" id="int-walk" onclick="setCardioIntensity('walk')">הליכה מהירה</button>
+          <button class="intensity-pill" id="int-jog" onclick="setCardioIntensity('jog')">ריצה קלה</button>
+          <button class="intensity-pill" id="int-run" onclick="setCardioIntensity('run')">ריצה מהירה</button>
+        </div>
+
+        <div class="card-controls">
+          <div class="stepper">
+            <button class="step-btn" onclick="stepRunMinutes(-5)">−</button>
+            <div class="step-input-wrap">
+              <input class="step-input" type="number" inputmode="numeric" id="run-minutes" min="0" max="120" oninput="setRunMinutes(this.value)" />
+              <span class="step-unit">דק'</span>
+            </div>
+            <button class="step-btn" onclick="stepRunMinutes(5)">+</button>
+          </div>
+          <button class="done-btn" id="cardio-done-btn" onclick="toggleCardioDone()">עשיתי</button>
+        </div>
+      </div>
+
+      <div class="group-divider">
+        <span>מכשירי כוח</span>
+        <span>לחיצה על סט מפעילה טיימר מנוחה</span>
+      </div>
+
+      <div id="machines-list"></div>
+
+      <button class="finish-btn" onclick="saveWorkout()">💾 סיים ושמור אימון ליומן</button>
+    </section>
+
+    <!-- TAB 2: HISTORY & PROGRESS -->
+    <section class="tab-pane" id="tab-history">
+      <div class="group-divider">
+        <span>סיכום התקדמות — <span id="hist-user-name">נחמן</span></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-sessions">0</div>
+          <div class="kpi-lbl">אימונים שמורים</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val accent" id="kpi-avg-kcal">0</div>
+          <div class="kpi-lbl">ממוצע קק"ל</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-total-run">0</div>
+          <div class="kpi-lbl">דק' הליכון</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badges-row" style="margin-bottom:8px;">
+          <span class="badge badge-num">מעקב משקלים</span>
+          <span class="badge badge-group" id="chart-pr-badge">שיא: —</span>
+        </div>
+        <select class="chart-select" id="chart-machine-select" onchange="renderProgressChart()"></select>
+        <div class="chart-box" id="progress-chart-box"></div>
+      </div>
+
+      <div class="group-divider">
+        <span>יומן אימונים (לחץ לפירוט משקלים)</span>
+      </div>
+      <div id="history-list"></div>
+    </section>
+
+    <!-- TAB 3: SETTINGS -->
+    <section class="tab-pane" id="tab-settings">
+      <div class="group-divider">
+        <span>פרופילי משתמשים</span>
+        <span class="saved-indicator" id="profile-saved-ind">נשמר ✓</span>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="set-u1-name">שם משתמש 1</label>
+            <input type="text" id="set-u1-name" oninput="saveProfiles()" placeholder="שם משתמש 1" />
+          </div>
+          <div class="field">
+            <label for="set-u1-weight">משקל (ק"ג)</label>
+            <input type="number" inputmode="decimal" id="set-u1-weight" oninput="saveProfiles()" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div class="field">
+            <label for="set-u2-name">שם משתמש 2</label>
+            <input type="text" id="set-u2-name" oninput="saveProfiles()" placeholder="שם משתמש 2" />
+          </div>
+          <div class="field">
+            <label for="set-u2-weight">משקל (ק"ג)</label>
+            <input type="number" inputmode="decimal" id="set-u2-weight" oninput="saveProfiles()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="group-divider">
+        <span>הגדרות טיימר מנוחה</span>
+      </div>
+      <div class="card">
+        <div class="form-grid" style="align-items:end; margin-bottom:8px;">
+          <div class="field">
+            <label for="set-timer-sec">זמן מנוחה ברירת מחדל (שניות)</label>
+            <input type="number" inputmode="numeric" id="set-timer-sec" min="10" max="180" oninput="saveAppPrefs()" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn-block" style="padding:11px;" onclick="resetTimerDefault()">40 שנ'</button>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span>הפעל טיימר אוטומטית בסימון סט</span>
+          <label class="switch">
+            <input type="checkbox" id="set-auto-timer" onchange="saveAppPrefs()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>צליל ורטט בסיום מנוחה</span>
+          <label class="switch">
+            <input type="checkbox" id="set-sound" onchange="saveAppPrefs()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="group-divider">
+        <span>הוספת מכשיר חדש (למשתמש הפעיל)</span>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="new-m-name">שם המכשיר / התרגיל</label>
+            <input type="text" id="new-m-name" placeholder="למשל: לחיצת חזה במכונה" />
+          </div>
+          <div class="field">
+            <label for="new-m-num">מס' במכון</label>
+            <input type="text" id="new-m-num" placeholder="12" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="new-m-group">קבוצת שריר</label>
+            <input type="text" id="new-m-group" placeholder="רגליים / חזה / גב" />
+          </div>
+          <div class="field">
+            <label for="new-m-sets">סטים×חזרות</label>
+            <input type="text" id="new-m-sets" value="3×12" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="new-m-icon">אייקון ברירת מחדל</label>
+          <select id="new-m-icon">
+            <option value="default">משקולת כללית</option>
+            <option value="leg_press">לחיצת רגליים</option>
+            <option value="leg_curl">כפיפת ברכיים</option>
+            <option value="butterfly">פרפר / חזה</option>
+            <option value="lat_pulldown">פולי עליון / גב</option>
+            <option value="seated_row">חתירה</option>
+            <option value="shoulder_press">לחיצת כתפיים</option>
+            <option value="bicep_curl">יד קדמית</option>
+            <option value="tricep_pushdown">יד אחורית</option>
+            <option value="abs_machine">בטן</option>
+          </select>
+        </div>
+        <button class="btn-block primary" onclick="addMachine()">+ הוסף מכשיר לרשימת האימון</button>
+      </div>
+
+      <div class="group-divider">
+        <span>ניהול מכשירים של <span id="manage-user-name">נחמן</span></span>
+      </div>
+      <div class="card" id="manage-machines-list"></div>
+
+      <div class="group-divider">
+        <span>גיבוי, שחזור ואיפוס</span>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn-block" onclick="exportBackup()">📤 ייצוא גיבוי מלא (JSON)</button>
+        <button class="btn-block" onclick="document.getElementById('import-input').click()">📥 ייבוא מגיבוי (JSON)</button>
+        <button class="btn-block danger" onclick="resetTodayChecks()">איפוס סימוני האימון הנוכחי</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Timer -->
+  <div class="floating-timer" id="floating-timer">
+    <div class="ft-left">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4" />
+          <circle id="timer-ring" cx="22" cy="22" r="18" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" />
+        </svg>
+        <span class="ring-num" id="ft-sec">40</span>
+      </div>
+      <div>
+        <div class="ft-label">מנוחה בין סטים</div>
+        <div class="ft-sub">מתריע בצפצוף ורטט בסיום</div>
+      </div>
+    </div>
+    <div class="ft-actions">
+      <button class="ft-btn" onclick="addTimerSeconds(10)">+10</button>
+      <button class="ft-btn ft-btn-stop" onclick="stopTimer()">עצור</button>
+    </div>
+  </div>
+
+  <!-- Photo Action Sheet -->
+  <div class="modal-backdrop" id="photo-modal" onclick="closePhotoModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <h3 class="modal-title" id="photo-modal-title">תמונת מכשיר</h3>
+      <div class="modal-actions">
+        <button class="btn-block primary" onclick="triggerCamera(true)">📷 צלם עכשיו במצלמה</button>
+        <button class="btn-block" onclick="triggerCamera(false)">🖼️ בחר תמונה מהגלריה</button>
+        <button class="btn-block danger" id="remove-photo-btn" onclick="removeCurrentPhoto()">החזר לאייקון המקורי</button>
+        <button class="btn-block" onclick="closePhotoModal()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoFile(event)" />
+  <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handlePhotoFile(event)" />
+  <input type="file" id="import-input" accept="application/json" style="display:none" onchange="handleImportFile(event)" />
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-workout" onclick="switchTab('workout')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+      </svg>
+      <span>אימון</span>
+    </button>
+    <button class="nav-item" id="nav-history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>
+      </svg>
+      <span>התקדמות</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+      </svg>
+      <span>הגדרות</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'gym_tracker_pro_v4';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 18;
+
+    const ICONS = {
+      treadmill: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 47h42l4 6H6l4-6z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M46 47L38 16h-9" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="24" y="10" width="15" height="8" rx="2.5" fill="#0f172a" stroke="#22c55e" stroke-width="2.2"/>
+        <circle cx="24" cy="21" r="4" fill="#f8fafc"/>
+        <path d="M24 26l-3 9 7 4 3 6M22 28l-6 5M24 29l6 2" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 50h36" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3"/>
+      </svg>`,
+      leg_press: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 50h44" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+        <path d="M14 30l12 16h12" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M26 46L44 26" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="43" y="15" width="7" height="23" rx="2.5" transform="rotate(20 43 15)" fill="#22c55e"/>
+        <circle cx="19" cy="22" r="4.2" fill="#f8fafc"/>
+        <path d="M21 28l7 10 14-10" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      leg_curl: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="13" y="34" width="30" height="6" rx="3" fill="#94a3b8"/>
+        <path d="M18 40v12M38 40v12" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="19" cy="23" r="4.2" fill="#f8fafc"/>
+        <path d="M20 29l14 2 8 11" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="45" cy="44" r="5" fill="#22c55e"/>
+        <path d="M49 34c2 4 1 8-2 11" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      butterfly: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="28" y="13" width="8" height="34" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="20" y="48" width="24" height="5" rx="2.5" fill="#94a3b8"/>
+        <path d="M13 21c0 12 7 16 15 16M51 21c0 12-7 16-15 16" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="13" cy="19" r="4" fill="#22c55e"/>
+        <circle cx="51" cy="19" r="4" fill="#22c55e"/>
+        <path d="M19 19h5m16 0h5" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      lat_pulldown: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 7v11" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M14 15l18 4 18-4" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="28" r="4.2" fill="#f8fafc"/>
+        <path d="M32 33v14M23 36l-6-17M41 36l6-17" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="21" y="48" width="22" height="5" rx="2.5" fill="#94a3b8"/>
+      </svg>`,
+      seated_row: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="9" y="15" width="9" height="36" rx="2.5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+        <path d="M18 31h14" stroke="#22c55e" stroke-width="2.6" stroke-dasharray="3 2"/>
+        <rect x="30" y="44" width="24" height="5" rx="2.5" fill="#94a3b8"/>
+        <circle cx="43" cy="21" r="4.2" fill="#f8fafc"/>
+        <path d="M43 26v16l-14 2M41 31h-9" stroke="#38bdf8" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="31" cy="31" r="3" fill="#22c55e"/>
+      </svg>`,
+      shoulder_press: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="26" y="45" width="12" height="8" rx="2.5" fill="#475569"/>
+        <circle cx="32" cy="29" r="4.2" fill="#f8fafc"/>
+        <path d="M32 34v11M21 25V15M43 25V15M21 25h22" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="14" y="10" width="14" height="5.5" rx="2.5" fill="#22c55e"/>
+        <rect x="36" y="10" width="14" height="5.5" rx="2.5" fill="#22c55e"/>
+      </svg>`,
+      bicep_curl: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="29" width="36" height="6" rx="3" fill="#94a3b8"/>
+        <rect x="10" y="19" width="9" height="26" rx="3" fill="#22c55e"/>
+        <rect x="45" y="19" width="9" height="26" rx="3" fill="#22c55e"/>
+        <rect x="5" y="23" width="4" height="18" rx="2" fill="#38bdf8"/>
+        <rect x="55" y="23" width="4" height="18" rx="2" fill="#38bdf8"/>
+      </svg>`,
+      tricep_pushdown: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 7v17" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18 24h28" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="32" cy="24" r="3.5" fill="#22c55e"/>
+        <path d="M32 32v20M25 46l7 7 7-7" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      abs_machine: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 48h36" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="23" cy="18" r="4.2" fill="#f8fafc"/>
+        <path d="M25 23c4 9 10 15 15 23M23 26l9 6" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="30" y="17" width="11" height="7" rx="3" fill="#22c55e"/>
+        <path d="M34 30c3 2 6 5 8 9" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      default: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="29" width="32" height="6" rx="3" fill="#94a3b8"/>
+        <rect x="11" y="20" width="8" height="24" rx="3" fill="#22c55e"/>
+        <rect x="45" y="20" width="8" height="24" rx="3" fill="#22c55e"/>
+      </svg>`
+    };
+
+    const CARDIO_MET = { walk: 4.3, jog: 7.5, run: 9.8 };
+
+    const DEFAULT_MACHINES = [
+      { id: 'm1', num: '4', group: 'רגליים', name: 'לחיצת רגליים במכונה', sets: '3×12', met: 5.0, icon: 'leg_press', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm2', num: '2', group: 'רגליים', name: 'כפיפת ברכיים במכונה', sets: '3×12', met: 4.5, icon: 'leg_curl', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm3', num: '', group: 'חזה', name: 'פרפר', sets: '3×12', met: 4.2, icon: 'butterfly', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm4', num: '9', group: 'גב', name: 'משיכה בפולי עליון', sets: '3×12', met: 4.8, icon: 'lat_pulldown', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm5', num: '', group: 'גב', name: 'חתירה בפולי תחתון', sets: '3×12', met: 4.8, icon: 'seated_row', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm6', num: '7', group: 'כתפיים', name: 'לחיצת כתפיים במכונה', sets: '3×12', met: 4.4, icon: 'shoulder_press', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm7', num: '', group: 'יד קדמית', name: 'משקולות - כפיפת מרפקים', sets: '3×15', met: 3.8, icon: 'bicep_curl', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm8', num: '', group: 'יד אחורית', name: 'מוט - פשיטת מרפקים בכבל', sets: '3×12', met: 3.8, icon: 'tricep_pushdown', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null },
+      { id: 'm9', num: '', group: 'בטן', name: 'כפיפות בטן במכונה', sets: '3×12', met: 4.0, icon: 'abs_machine', lastWeight: '', todayWeight: '', setStates: [false, false, false], done: false, photo: null }
+    ];
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_MACHINES));
+    }
+
+    function createInitialState() {
+      return {
+        activeUser: 'u1',
+        prefs: {
+          restSeconds: 40,
+          autoTimerOnSet: true,
+          soundEnabled: true
+        },
+        users: {
+          u1: {
+            name: 'נחמן',
+            weightKg: 99,
+            runMinutes: 20,
+            cardioIntensity: 'jog',
+            cardioDone: false,
+            cardioPhoto: null,
+            machines: cloneDefaults(),
+            history: []
+          },
+          u2: {
+            name: 'רותי',
+            weightKg: 65,
+            runMinutes: 20,
+            cardioIntensity: 'walk',
+            cardioDone: false,
+            cardioPhoto: null,
+            machines: cloneDefaults(),
+            history: []
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+    let timerTotal = state.prefs.restSeconds || 40;
+    let timerLeft = timerTotal;
+    let photoTargetId = null;
+    let savedIndTimeout = null;
+    let toastTimeout = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.users || !parsed.users.u1 || !parsed.users.u2) return createInitialState();
+        if (!parsed.prefs) parsed.prefs = { restSeconds: 40, autoTimerOnSet: true, soundEnabled: true };
+        ['u1', 'u2'].forEach(uid => {
+          const u = parsed.users[uid];
+          if (!u.cardioIntensity) u.cardioIntensity = 'jog';
+          if (!Array.isArray(u.machines)) u.machines = cloneDefaults();
+          u.machines.forEach(m => {
+            if (!Array.isArray(m.setStates) || m.setStates.length !== 3) {
+              m.setStates = m.done ? [true, true, true] : [false, false, false];
+            }
+            if (!m.met) m.met = 4.3;
+          });
+          if (!Array.isArray(u.history)) u.history = [];
+        });
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('הזיכרון מלא — מחק תמונות כבדות או ייצא גיבוי');
+      }
+    }
+
+    function getUser() {
+      return state.users[state.activeUser];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function calcCalorieBreakdown(u) {
+      const w = parseFloat(u.weightKg) || 75;
+      let cardioKcal = 0;
+      if (u.cardioDone) {
+        const mins = Math.max(0, parseFloat(u.runMinutes) || 0);
+        const met = CARDIO_MET[u.cardioIntensity] || 7.5;
+        cardioKcal = (met * 3.5 * w / 200) * mins;
+      }
+      // Each strength machine (3 sets of 12/15 + rest) ~ 4.5 active/rest-adjusted minutes
+      let strengthKcal = 0;
+      u.machines.forEach(m => {
+        const completedSets = m.done ? 3 : m.setStates.filter(Boolean).length;
+        if (completedSets > 0) {
+          const met = m.met || 4.3;
+          const mins = completedSets * 1.5;
+          strengthKcal += (met * 3.5 * w / 200) * mins;
+        }
+      });
+      return {
+        cardio: Math.round(cardioKcal),
+        strength: Math.round(strengthKcal),
+        total: Math.round(cardioKcal + strengthKcal)
+      };
+    }
+
+    function showCalorieInfo() {
+      const u = getUser();
+      const b = calcCalorieBreakdown(u);
+      showToast(`אירובי: ${b.cardio} + כוח: ${b.strength} = ${b.total} קק"ל (${u.weightKg} ק"ג)`);
+    }
+
+    function switchUser(uid) {
+      state.activeUser = uid;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tab === 'history') renderHistoryTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    /* Cardio Actions */
+    function setCardioIntensity(level) {
+      getUser().cardioIntensity = level;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function setRunMinutes(val) {
+      getUser().runMinutes = val === '' ? '' : Math.max(0, Math.min(180, parseInt(val, 10) || 0));
+      saveState();
+      updateHeaderStats();
+    }
+
+    function stepRunMinutes(delta) {
+      const u = getUser();
+      const cur = parseInt(u.runMinutes, 10) || 0;
+      u.runMinutes = Math.max(0, Math.min(180, cur + delta));
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleCardioDone() {
+      const u = getUser();
+      u.cardioDone = !u.cardioDone;
+      if (u.cardioDone && navigator.vibrate) navigator.vibrate(25);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    /* Machine Actions */
+    function setMachineWeight(id, val) {
+      const m = getUser().machines.find(x => x.id === id);
+      if (!m) return;
+      m.todayWeight = val;
+      saveState();
+      const deltaEl = document.getElementById('delta-' + id);
+      if (deltaEl) deltaEl.innerHTML = buildDeltaBadge(m.lastWeight, m.todayWeight);
+    }
+
+    function stepMachineWeight(id, delta) {
+      const m = getUser().machines.find(x => x.id === id);
+      if (!m) return;
+      const base = m.todayWeight !== '' ? parseFloat(m.todayWeight) : (parseFloat(m.lastWeight) || 0);
+      const next = Math.max(0, Math.round((base + delta) * 2) / 2);
+      m.todayWeight = String(next);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleSet(id, idx) {
+      const m = getUser().machines.find(x => x.id === id);
+      if (!m) return;
+      m.setStates[idx] = !m.setStates[idx];
+      const allDone = m.setStates.every(Boolean);
+      m.done = allDone;
+      if (m.todayWeight === '' && m.lastWeight !== '') {
+        m.todayWeight = m.lastWeight;
+      }
+      if (m.setStates[idx] && state.prefs.autoTimerOnSet && !allDone) {
+        startTimer(state.prefs.restSeconds || 40);
+      }
+      if (navigator.vibrate) navigator.vibrate(20);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleMachineDone(id) {
+      const m = getUser().machines.find(x => x.id === id);
+      if (!m) return;
+      m.done = !m.done;
+      m.setStates = m.done ? [true, true, true] : [false, false, false];
+      if (m.done && m.todayWeight === '' && m.lastWeight !== '') {
+        m.todayWeight = m.lastWeight;
+      }
+      if (m.done && navigator.vibrate) navigator.vibrate(30);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    /* Save Workout Session */
+    function saveWorkout() {
+      const u = getUser();
+      const doneMachines = u.machines.filter(m => m.done || m.setStates.some(Boolean));
+      if (!u.cardioDone && doneMachines.length === 0) {
+        return showToast('סמן לפחות מכשיר אחד או את ההליכון');
+      }
+      const cal = calcCalorieBreakdown(u);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const entry = {
+        id: 'w_' + Date.now(),
+        date: dateStr,
+        runMinutes: u.cardioDone ? (parseInt(u.runMinutes, 10) || 0) : 0,
+        cardioIntensity: u.cardioIntensity,
+        kcal: cal.total,
+        cardioKcal: cal.cardio,
+        strengthKcal: cal.strength,
+        exercises: doneMachines.map(m => ({
+          id: m.id,
+          name: m.name,
+          num: m.num,
+          sets: m.sets,
+          weight: m.todayWeight !== '' ? m.todayWeight : (m.lastWeight || '—')
+        }))
+      };
+      u.history.unshift(entry);
+      u.machines.forEach(m => {
+        if ((m.done || m.setStates.some(Boolean)) && m.todayWeight !== '') {
+          m.lastWeight = m.todayWeight;
+        }
+        m.done = false;
+        m.setStates = [false, false, false];
+      });
+      u.cardioDone = false;
+      stopTimer();
+      saveState();
+      renderAll();
+      showToast(`האימון נשמר! ~${cal.total} קק"ל 💪`);
+      switchTab('history');
+    }
+
+    function deleteHistoryItem(wid) {
+      if (!confirm('למחוק את האימון הזה מההיסטוריה?')) return;
+      const u = getUser();
+      u.history = u.history.filter(h => h.id !== wid);
+      saveState();
+      renderHistoryTab();
+      showToast('האימון נמחק');
+    }
+
+    /* Rest Timer */
+    function playChime() {
+      if (!state.prefs.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
+          gain.gain.setValueAtTime(0.22, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.3);
+        });
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
+    }
+
+    function updateTimerUI() {
+      const hdrBtn = document.getElementById('header-timer-btn');
+      const hdrTxt = document.getElementById('header-timer-text');
+      const flt = document.getElementById('floating-timer');
+      const ftSec = document.getElementById('ft-sec');
+      const ring = document.getElementById('timer-ring');
+      const defSec = state.prefs.restSeconds || 40;
+
+      if (timerInterval) {
+        hdrBtn.classList.add('running');
+        hdrTxt.textContent = `${timerLeft} שנ'`;
+        flt.classList.add('visible');
+        ftSec.textContent = timerLeft;
+        const ratio = Math.max(0, Math.min(1, timerLeft / timerTotal));
+        ring.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(1);
+        ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(1);
+      } else {
+        hdrBtn.classList.remove('running');
+        hdrTxt.textContent = `${defSec} שנ'`;
+        flt.classList.remove('visible');
+      }
+    }
+
+    function startTimer(sec) {
+      if (timerInterval) clearInterval(timerInterval);
+      timerTotal = sec || state.prefs.restSeconds || 40;
+      timerLeft = timerTotal;
+      timerInterval = setInterval(() => {
+        timerLeft--;
+        if (timerLeft <= 0) {
+          stopTimer();
+          playChime();
+          showToast('נגמרה המנוחה — לסט הבא! 💪');
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerLeft = state.prefs.restSeconds || 40;
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        stopTimer();
+      } else {
+        startTimer(state.prefs.restSeconds || 40);
+      }
+    }
+
+    function addTimerSeconds(extra) {
+      timerTotal += extra;
+      timerLeft += extra;
+      updateTimerUI();
+    }
+
+    /* Photos */
+    function openPhotoModal(targetId) {
+      photoTargetId = targetId;
+      const u = getUser();
+      let title = 'הליכון';
+      let hasPhoto = !!u.cardioPhoto;
+      if (targetId !== 'cardio') {
+        const m = u.machines.find(x => x.id === targetId);
+        if (!m) return;
+        title = m.name;
+        hasPhoto = !!m.photo;
+      }
+      document.getElementById('photo-modal-title').textContent = title;
+      document.getElementById('remove-photo-btn').style.display = hasPhoto ? 'block' : 'none';
+      document.getElementById('photo-modal').classList.add('open');
+    }
+
+    function closePhotoModal(e) {
+      if (e && e.target !== document.getElementById('photo-modal')) return;
+      document.getElementById('photo-modal').classList.remove('open');
+    }
+
+    function triggerCamera(useCamera) {
+      document.getElementById('photo-modal').classList.remove('open');
+      document.getElementById(useCamera ? 'camera-input' : 'gallery-input').click();
+    }
+
+    function removeCurrentPhoto() {
+      const u = getUser();
+      if (photoTargetId === 'cardio') {
+        u.cardioPhoto = null;
+      } else {
+        const m = u.machines.find(x => x.id === photoTargetId);
+        if (m) m.photo = null;
+      }
+      saveState();
+      closePhotoModal();
+      renderWorkoutTab();
+      showToast('הוחזר לאייקון המקורי');
+    }
+
+    function handlePhotoFile(event) {
+      const file = event.target.files[0];
+      if (!file || !photoTargetId) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX = 300;
+          const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          const u = getUser();
+          if (photoTargetId === 'cardio') {
+            u.cardioPhoto = dataUrl;
+          } else {
+            const m = u.machines.find(x => x.id === photoTargetId);
+            if (m) m.photo = dataUrl;
+          }
+          saveState();
+          renderWorkoutTab();
+          showToast('התמונה נשמרה בהצלחה');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    /* Settings Actions */
+    function saveProfiles() {
+      const n1 = document.getElementById('set-u1-name').value.trim();
+      const w1 = parseFloat(document.getElementById('set-u1-weight').value);
+      const n2 = document.getElementById('set-u2-name').value.trim();
+      const w2 = parseFloat(document.getElementById('set-u2-weight').value);
+
+      state.users.u1.name = n1 || 'משתמש 1';
+      if (!isNaN(w1) && w1 > 20 && w1 < 300) state.users.u1.weightKg = w1;
+      state.users.u2.name = n2 || 'משתמש 2';
+      if (!isNaN(w2) && w2 > 20 && w2 < 300) state.users.u2.weightKg = w2;
+
+      saveState();
+      updateUserLabels();
+      updateHeaderStats();
+
+      const ind = document.getElementById('profile-saved-ind');
+      ind.classList.add('show');
+      clearTimeout(savedIndTimeout);
+      savedIndTimeout = setTimeout(() => ind.classList.remove('show'), 1600);
+    }
+
+    function saveAppPrefs() {
+      const sec = parseInt(document.getElementById('set-timer-sec').value, 10);
+      if (!isNaN(sec) && sec >= 10 && sec <= 180) {
+        state.prefs.restSeconds = sec;
+      }
+      state.prefs.autoTimerOnSet = document.getElementById('set-auto-timer').checked;
+      state.prefs.soundEnabled = document.getElementById('set-sound').checked;
+      saveState();
+      updateTimerUI();
+    }
+
+    function resetTimerDefault() {
+      document.getElementById('set-timer-sec').value = 40;
+      saveAppPrefs();
+      showToast('טיימר המנוחה הוחזר ל-40 שניות');
+    }
+
+    function addMachine() {
+      const name = document.getElementById('new-m-name').value.trim();
+      const num = document.getElementById('new-m-num').value.trim();
+      const group = document.getElementById('new-m-group').value.trim() || 'כללי';
+      const sets = document.getElementById('new-m-sets').value.trim() || '3×12';
+      const icon = document.getElementById('new-m-icon').value || 'default';
+      if (!name) return showToast('נא להזין שם מכשיר');
+
+      getUser().machines.push({
+        id: 'm_' + Date.now(),
+        num,
+        group,
+        name,
+        sets,
+        met: 4.3,
+        icon,
+        lastWeight: '',
+        todayWeight: '',
+        setStates: [false, false, false],
+        done: false,
+        photo: null
+      });
+
+      document.getElementById('new-m-name').value = '';
+      document.getElementById('new-m-num').value = '';
+      document.getElementById('new-m-group').value = '';
+      saveState();
+      renderAll();
+      showToast('המכשיר נוסף לרשימה');
+      switchTab('workout');
+    }
+
+    function deleteMachine(id) {
+      if (!confirm('להסיר את המכשיר מהרשימה?')) return;
+      const u = getUser();
+      u.machines = u.machines.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('המכשיר הוסר');
+    }
+
+    function moveMachine(index, dir) {
+      const arr = getUser().machines;
+      const target = index + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[index], arr[target]] = [arr[target], arr[index]];
+      saveState();
+      renderAll();
+    }
+
+    function resetTodayChecks() {
+      if (!confirm('לאפס את סימוני האימון הנוכחי?')) return;
+      const u = getUser();
+      u.cardioDone = false;
+      u.machines.forEach(m => {
+        m.done = false;
+        m.setStates = [false, false, false];
+      });
+      saveState();
+      renderWorkoutTab();
+      showToast('סימוני היום אופסו');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gym-tracker-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ הגיבוי הורד');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.users || !imported.users.u1 || !imported.users.u2) {
+            throw new Error('Invalid format');
+          }
+          state = imported;
+          saveState();
+          state = loadState();
+          renderAll();
+          showToast('הגיבוי שוחזר בהצלחה!');
+        } catch (err) {
+          showToast('קובץ גיבוי לא תקין');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* Rendering */
+    function buildDeltaBadge(lastW, todayW) {
+      const l = parseFloat(lastW);
+      const t = parseFloat(todayW);
+      if (isNaN(l) || isNaN(t)) return '';
+      const diff = Math.round((t - l) * 10) / 10;
+      if (diff > 0) return `<span class="delta-up">▲ +${diff} ק"ג</span>`;
+      if (diff < 0) return `<span class="delta-down">▼ ${diff} ק"ג</span>`;
+      return `<span class="delta-same">= כמו פעם קודמת</span>`;
+    }
+
+    function updateUserLabels() {
+      document.getElementById('switch-u1').textContent = state.users.u1.name;
+      document.getElementById('switch-u2').textContent = state.users.u2.name;
+      document.getElementById('switch-u1').classList.toggle('active', state.activeUser === 'u1');
+      document.getElementById('switch-u2').classList.toggle('active', state.activeUser === 'u2');
+      document.getElementById('hist-user-name').textContent = getUser().name;
+      document.getElementById('manage-user-name').textContent = getUser().name;
+    }
+
+    function updateHeaderStats() {
+      const u = getUser();
+      const totalItems = u.machines.length + 1;
+      const doneItems = u.machines.filter(m => m.done).length + (u.cardioDone ? 1 : 0);
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+      document.getElementById('done-count').textContent = doneItems;
+      document.getElementById('total-count').textContent = totalItems;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('total-kcal').textContent = calcCalorieBreakdown(u).total;
+    }
+
+    function renderWorkoutTab() {
+      const u = getUser();
+      const treadThumb = document.getElementById('treadmill-thumb');
+      treadThumb.innerHTML = u.cardioPhoto
+        ? `<img src="${u.cardioPhoto}" alt="הליכון" />`
+        : ICONS.treadmill;
+
+      document.getElementById('run-minutes').value = u.runMinutes;
+      ['walk', 'jog', 'run'].forEach(lvl => {
+        document.getElementById('int-' + lvl).classList.toggle('active', u.cardioIntensity === lvl);
+      });
+
+      const cardioCard = document.getElementById('cardio-card');
+      const cardioBtn = document.getElementById('cardio-done-btn');
+      cardioCard.classList.toggle('is-done', !!u.cardioDone);
+      cardioBtn.classList.toggle('is-done', !!u.cardioDone);
+      cardioBtn.textContent = u.cardioDone ? '✓ בוצע' : 'עשיתי';
+
+      const w = parseFloat(u.weightKg) || 75;
+      const mins = parseFloat(u.runMinutes) || 0;
+      const estCardio = Math.round((CARDIO_MET[u.cardioIntensity] * 3.5 * w / 200) * mins);
+      document.getElementById('cardio-sub-info').textContent = `הערכה ל-${mins} דק': ~${estCardio} קק"ל`;
+
+      const list = document.getElementById('machines-list');
+      list.innerHTML = u.machines.map(m => {
+        const media = m.photo
+          ? `<img src="${m.photo}" alt="${escapeHtml(m.name)}" />`
+          : (ICONS[m.icon] || ICONS.default);
+        const numBadge = m.num ? `<span class="badge badge-num">מכשיר ${escapeHtml(m.num)}</span>` : '';
+        const lastTxt = m.lastWeight !== '' ? `פעם קודמת: <strong>${escapeHtml(m.lastWeight)} ק"ג</strong>` : 'טרם הוזן משקל קודם';
+        const deltaHtml = buildDeltaBadge(m.lastWeight, m.todayWeight);
+
+        const setPills = [0, 1, 2].map(i => `
+          <button class="set-pill ${m.setStates[i] ? 'checked' : ''}" onclick="toggleSet('${m.id}', ${i})">
+            ${m.setStates[i] ? '✓' : '○'} סט ${i + 1}
+          </button>
+        `).join('');
+
+        return `
+          <div class="card ${m.done ? 'is-done' : ''}">
+            <div class="card-top">
+              <button class="thumb-btn" onclick="openPhotoModal('${m.id}')" title="צלם או החלף תמונה">
+                ${media}
+                <span class="thumb-cam">📷</span>
+              </button>
+              <div class="card-info">
+                <div class="badges-row">
+                  ${numBadge}
+                  <span class="badge badge-group">${escapeHtml(m.group)}</span>
+                  <span class="badge badge-sets">${escapeHtml(m.sets)}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(m.name)}</h3>
+                <div class="last-weight-row">
+                  <span>${lastTxt}</span>
+                  <span id="delta-${m.id}">${deltaHtml}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sets-row">${setPills}</div>
+
+            <div class="card-controls">
+              <div class="stepper">
+                <button class="step-btn" onclick="stepMachineWeight('${m.id}', -2.5)">−</button>
+                <div class="step-input-wrap">
+                  <input class="step-input" type="number" inputmode="decimal" step="0.5"
+                    placeholder="${escapeHtml(m.lastWeight || '0')}"
+                    value="${escapeHtml(m.todayWeight)}"
+                    oninput="setMachineWeight('${m.id}', this.value)" />
+                  <span class="step-unit">ק"ג</span>
+                </div>
+                <button class="step-btn" onclick="stepMachineWeight('${m.id}', 2.5)">+</button>
+              </div>
+              <button class="done-btn ${m.done ? 'is-done' : ''}" onclick="toggleMachineDone('${m.id}')">
+                ${m.done ? '✓ בוצע' : 'עשיתי'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateHeaderStats();
+    }
+
+    function renderHistoryTab() {
+      const u = getUser();
+      document.getElementById('hist-user-name').textContent = u.name;
+
+      const sessions = u.history.length;
+      const totalKcal = u.history.reduce((s, h) => s + (h.kcal || 0), 0);
+      const totalRun = u.history.reduce((s, h) => s + (parseInt(h.runMinutes, 10) || 0), 0);
+
+      document.getElementById('kpi-sessions').textContent = sessions;
+      document.getElementById('kpi-avg-kcal').textContent = sessions ? Math.round(totalKcal / sessions) : 0;
+      document.getElementById('kpi-total-run').textContent = totalRun;
+
+      // Populate chart machine selector
+      const sel = document.getElementById('chart-machine-select');
+      const prevVal = sel.value;
+      sel.innerHTML = u.machines.map(m => {
+        const prefix = m.num ? `#${m.num} · ` : '';
+        return `<option value="${m.id}">${escapeHtml(prefix + m.name)}</option>`;
+      }).join('');
+      if (prevVal && u.machines.some(m => m.id === prevVal)) sel.value = prevVal;
+      renderProgressChart();
+
+      const list = document.getElementById('history-list');
+      if (!sessions) {
+        list.innerHTML = '<div class="empty-state">עדיין אין אימונים שמורים.<br>סמן מכשירים בלשונית <strong>אימון</strong> ולחץ "סיים ושמור אימון ליומן".</div>';
+        return;
+      }
+
+      list.innerHTML = u.history.map((h, idx) => {
+        const exList = (h.exercises || []).map(ex => `
+          <div class="hist-line">
+            <span>${ex.num ? `(#${escapeHtml(ex.num)}) ` : ''}${escapeHtml(ex.name)}</span>
+            <strong>${escapeHtml(ex.weight)} ק"ג</strong>
+          </div>
+        `).join('');
+
+        return `
+          <div class="hist-card">
+            <div class="hist-head" onclick="toggleHistoryDetail('hd-${idx}')">
+              <div>
+                <div class="hist-date">📅 ${escapeHtml(h.date)}</div>
+                <div class="hist-sub">${(h.exercises || []).length} מכשירים${h.runMinutes ? ` · ${h.runMinutes} דק' הליכון` : ''}</div>
+              </div>
+              <div class="hist-kcal">~${h.kcal} קק"ל</div>
+            </div>
+            <div class="hist-details" id="hd-${idx}">
+              ${h.runMinutes ? `<div class="hist-line"><span>הליכון (${h.runMinutes} דק')</span><strong>~${h.cardioKcal || 0} קק"ל</strong></div>` : ''}
+              ${exList}
+              <button class="hist-del-btn" onclick="deleteHistoryItem('${h.id}')">מחק אימון זה</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHistoryDetail(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function renderProgressChart() {
+      const u = getUser();
+      const mid = document.getElementById('chart-machine-select').value;
+      const box = document.getElementById('progress-chart-box');
+      const prBadge = document.getElementById('chart-pr-badge');
+
+      const points = [];
+      [...u.history].reverse().forEach(h => {
+        const found = (h.exercises || []).find(ex => ex.id === mid);
+        if (found) {
+          const w = parseFloat(found.weight);
+          if (!isNaN(w)) points.push({ date: h.date.slice(0, 5), w });
+        }
+      });
+
+      if (!points.length) {
+        prBadge.textContent = 'שיא: —';
+        box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:18px 8px;">שמור לפחות אימון אחד עם משקל במכשיר זה כדי לראות גרף התקדמות.</div>';
+        return;
+      }
+
+      const weights = points.map(p => p.w);
+      const maxW = Math.max(...weights);
+      const minW = Math.min(...weights);
+      prBadge.textContent = `שיא אישי: ${maxW} ק"ג`;
+
+      const W = 320, H = 120, padX = 28, padY = 22;
+      const spanY = Math.max(1, maxW - minW);
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? W / 2 : padX + (i / (points.length - 1)) * (W - padX * 2);
+        const y = points.length === 1 ? H / 2 : (H - padY) - ((p.w - minW) / spanY) * (H - padY * 2);
+        return { x, y, ...p };
+      });
+
+      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const dots = coords.map(c => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#22c55e" stroke="#0b1120" stroke-width="2" />
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">${c.w}</text>
+        <text x="${c.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="#94a3b8" font-size="9">${c.date}</text>
+      `).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="125" style="display:block;">
+          ${coords.length > 1 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" points="${poly}" />` : ''}
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderSettingsTab() {
+      document.getElementById('set-u1-name').value = state.users.u1.name;
+      document.getElementById('set-u1-weight').value = state.users.u1.weightKg;
+      document.getElementById('set-u2-name').value = state.users.u2.name;
+      document.getElementById('set-u2-weight').value = state.users.u2.weightKg;
+
+      document.getElementById('set-timer-sec').value = state.prefs.restSeconds || 40;
+      document.getElementById('set-auto-timer').checked = !!state.prefs.autoTimerOnSet;
+      document.getElementById('set-sound').checked = !!state.prefs.soundEnabled;
+
+      const u = getUser();
+      document.getElementById('manage-user-name').textContent = u.name;
+      const list = document.getElementById('manage-machines-list');
+      if (!u.machines.length) {
+        list.innerHTML = '<div class="empty-state" style="padding:14px;">אין מכשירים ברשימה.</div>';
+        return;
+      }
+      list.innerHTML = u.machines.map((m, idx) => `
+        <div class="manage-item">
+          <div>
+            <div class="manage-title">${m.num ? `#${escapeHtml(m.num)} · ` : ''}${escapeHtml(m.name)}</div>
+            <div class="manage-sub">${escapeHtml(m.group)} · ${escapeHtml(m.sets)}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="small-btn" onclick="moveMachine(${idx}, -1)" title="העלה">▲</button>
+            <button class="small-btn" onclick="moveMachine(${idx}, 1)" title="הורד">▼</button>
+            <button class="small-btn danger" onclick="deleteMachine('${m.id}')" title="מחק">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      updateUserLabels();
+      renderWorkoutTab();
+      renderHistoryTab();
+      renderSettingsTab();
+      updateTimerUI();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
